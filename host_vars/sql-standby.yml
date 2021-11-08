@@ -1,0 +1,6 @@
+# Host networking configuration
+#ansible_host: '{{ ansible_host }}'
+
+# SnapCenter log volume
+#snapctr_log_vol: "{{groups.sql_aws[0]}}_snapctr"
+

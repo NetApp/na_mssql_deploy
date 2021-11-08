@@ -1,0 +1,13 @@
+#ONTAP storage hosts
+[ontap]
+10.61.185.163
+
+[cvo]
+10.222.0.200
+
+#SQL Server hosts
+[sqlonprem]
+sql01
+
+[sqlcloud]
+sqlstandby

@@ -1,0 +1,55 @@
+- name: Configure on-prem ONTAP storage for mssql database
+  collections:
+    - netapp.ontap
+  hosts: ontap
+  connection: local
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  vars_prompt:
+    - name: admin_pwd
+      prompt: Enter ONTAP cluster admin password  
+      unsafe: yes
+      private: yes
+    - name: vsadmin_pwd
+      prompt: Enter svm vsadmin password
+      unsafe: yes
+      private: yes
+  roles:
+    - ontap 
+  tags:
+    - ontap_config
+
+- name: On-prem Windows host configuration
+  hosts: sqlonprem_
+  gather_facts: false
+  vars_files:
+    - roles/windows/defaults/main.yml
+  vars_prompt:
+    - name: onprem_host
+      prompt: Enter on-prem Windows host IP address
+      unsafe: yes
+      private: yes
+    - name: onprem_admin
+      prompt: Enter on-prem Windows host administrator password 
+      unsafe: yes
+      private: yes
+  roles:
+    - windows
+  tags:
+    - windows_config
+
+- name: On-prem SQL Server installation and configuration
+  hosts: sqlonprem_
+  gather_facts: false
+  vars_files:
+    - roles/windows/defaults/main.yml
+  vars_prompt:
+    - name: sa_pwd
+      prompt: Enter on-prem SQL Server sa password
+      unsafe: yes
+      private: yes
+  roles:
+    - mssql
+  tags:
+    - mssql_config

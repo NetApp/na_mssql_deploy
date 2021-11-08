@@ -1,0 +1,39 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Provision DB volumes to be allocated to DB server
+# Connect to CVO and retrieve svm and iscsi data lifs for client access 
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Gather CVO config information
+      include_tasks: gather_info.yml
+      tags:
+        - gather_cvo_info
+        - create_vol
+        - create_lun
+        - create_vol_lun
+        - config_igroup
+        - cre_iscsi_target
+        - conn_iscsi_target
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Provision DB volumes to be allocated to DB server
+# Create a volume and lun in CVO svm
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Create a volume on CVO svm
+      include_tasks: lun_config.yml
+      tags:
+        - create_vol
+        - create_lun
+        - create_vol_lun
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Provision DB volumes to be allocated to DB server
+# Create and map sql server igroup to sql volume
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Create sql server igroup
+      include_tasks: igroup_config.yml
+      tags:
+        - create_igroup
+        - map_igroup
+        - config_igroup
+

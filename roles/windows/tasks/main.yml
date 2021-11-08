@@ -1,0 +1,31 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Windows host configuration
+# After initial deployment from on-prem or cloud
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Configure windows host for sql server workload
+      include_tasks: os_config.yml
+      tags:
+        - disable_firewall
+        - set_hostname
+        - join_domain
+        - add_dns_record
+        - add_dns_ptr
+        - start_iscsi
+        - os_config
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Windows host configuration
+# Import and configure ONTAP/CVO storage on windows host
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Import and configure ONTAP/CVO storage on Windows host
+      include_tasks: storage_import.yml
+      tags:
+        - set_iqn
+        - cre_iscsi_target
+        - conn_iscsi_target
+        - copy_cre_data_drive
+        - cre_data_drive
+        - storage_import
+

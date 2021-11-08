@@ -1,0 +1,22 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# MSSQL Server installation and creation of user database on Windows host
+# After OS configuration for SQL Server workload either on-prem or cloud
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: SQL server installation
+      include_tasks: mssql_install.yml
+      tags:
+        - disable_firewall
+        - set_hostname
+        - join_domain
+        - add_dns_record
+        - add_dns_ptr
+        - start_iscsi
+        - os_config
+
+    - name: Create SQL server user database
+      include_tasks: mssql_db_create.yml
+      tags:
+        - disable_firewall
+

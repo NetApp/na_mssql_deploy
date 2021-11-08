@@ -1,0 +1,73 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# Storage import and configuration on Windows host
+# Set the iscsi initiator
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Set the iscsi initiator
+      win_shell: |
+        $address = (Get-InitiatorPort)
+        $address | Select NodeAddress
+        Set-InitiatorPort -NodeAddress $address.NodeAddress -NewNodeAddress "iqn.1991-05.com.microsoft:{{ inventory_hostname }}.{{ domain_name }}"
+      tags:
+        - set_iqn
+
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# Storage import and configuration on Windows host
+# Create iSCSI target
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Create new iscsi targets to ONTAP/CVO storage cluster
+      win_shell: |
+        New-IscsiTargetPortal -InitiatorPortalAddress {{ ansible_host }} -TargetPortalAddress {{ cvo_iscsi_1 }}
+        New-IscsiTargetPortal -InitiatorPortalAddress {{ ansible_host }} -TargetPortalAddress {{ cvo_iscsi_2 }}
+      tags:
+        - cre_iscsi_target
+
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# Storage import and configuration on Windows host
+# Connect iSCSI target
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Connect to new iscsi targets on ONTAP/CVO cluster
+      win_shell: |
+        $target = Get-IscsiTarget | ForEach-Object {
+        Connect-IscsiTarget -TargetPortalAddress {{ cvo_iscsi_1 }} -InitiatorPortalAddress {{ ansible_host }} -NodeAddress $_.NodeAddress -IsMultipathEnabled $true -IsPersistent $true
+        Connect-IscsiTarget -TargetPortalAddress {{ cvo_iscsi_2 }} -InitiatorPortalAddress {{ ansible_host }} -NodeAddress $_.NodeAddress -IsMultipathEnabled $true -IsPersistent $true
+        }
+      tags:
+        - conn_iscsi_target
+
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# Storage import and configuration on Windows host
+# Copy data drive creation script to host
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Copy cre_data_drive script to target
+      win_copy:
+        src: cre_data_drive.ps1
+        dest: '{{ temp_dir }}\cre_data_drive.ps1'
+        remote_src: no
+      tags:
+        - copy_cre_data_drive
+
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# Storage import and configuration on Windows host
+# Partition and format data drive
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Execute cre_data_drive.ps1
+      win_command: powershell.exe
+        -ExecutionPolicy ByPass
+        -File "{{ temp_dir }}\cre_data_drive.ps1"
+        -drive_label {{ drive_label }}
+      tags:
+       - cre_data_drive
+  tags:
+    - storage_import

@@ -1,0 +1,49 @@
+---
+- block:
+    - name: Limit info gathering to net int and svm Information as Cluster Admin
+      na_ontap_info:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ ansible_user }}'
+        password: '{{ ansible_password }}'
+        validate_certs: false
+        https: true
+        gather_subset:
+          - vserver_info
+          - net_interface_info
+      register: ontap
+
+    - set_fact:
+        cvo_svm_name: "{{ ontap.ontap_info.vserver_info[item].vserver_name }}"
+      with_items: "{{ ontap.ontap_info.vserver_info }}"
+      when: 
+        - ontap.ontap_info.vserver_info[item].vserver_type == "data"
+
+    - set_fact:
+        cvo_iscsi_1: "{{ ontap.ontap_info.net_interface_info[item].address }}"
+      with_items: "{{ ontap.ontap_info.net_interface_info }}"
+      when:
+        - ontap.ontap_info.net_interface_info[item].interface_name == "iscsi_1"
+      delegate_facts: true
+      delegate_to: '{{ groups.sql_aws[0] }}'
+
+    - set_fact:
+        cvo_iscsi_2: "{{ ontap.ontap_info.net_interface_info[item].address }}"
+      with_items: "{{ ontap.ontap_info.net_interface_info }}"
+      when:
+        - ontap.ontap_info.net_interface_info[item].interface_name == "iscsi_2"
+      delegate_facts: true
+      delegate_to: '{{ groups.sql_aws[0] }}'
+
+    - debug:
+        msg: 
+          - "{{ cvo_svm_name }}"
+#          - "{{ cvo_iscsi_1 }}"
+#          - "{{ cvo_iscsi_2 }}"
+  tags:
+    - gather_cvo_info
+    - config_igroup
+    - cre_iscsi_target
+    - conn_iscsi_target
+
+
+

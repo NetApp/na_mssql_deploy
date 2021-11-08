@@ -1,0 +1,41 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Create SVM igroup and map igroup for storage lun access
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Create SQL hosts iscsi igroups for SQL SVM
+      na_ontap_igroup:
+        hostname: "{{ inventory_hostname }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        vserver: "{{ svm_name }}"
+        name: "{{ item.name }}"
+        state: present
+        initiator_group_type: "{{ data_protocol }}"
+        os_type: "{{ item.os_type }}"
+        initiators: "{{ item.iqn }}"
+        https: true
+        validate_certs: false
+      with_items:
+        - "{{ onprem_igroups }}"
+      tags:
+        - ontap_igroup_create
+
+    - name: Map the allocated luns to corresponding host igroups 
+      na_ontap_lun_map:
+        hostname: "{{ inventory_hostname }}"
+        username: "{{ username }}"
+        password: "{{ password }}"
+        state: present
+        vserver: "{{ svm_name }}"
+        initiator_group_name: "{{item.host_iqn}}"
+        path: "/vol/{{item.vol_name}}/{{item.lun_name}}"
+        lun_id: 0
+        https: true
+        validate_certs: false
+      with_items:
+        - "{{ volumes_iscsi }}"
+      tags:
+        - ontap_lun_map_to_igroups
+  tags:
+    - ontap_igroup_create_map

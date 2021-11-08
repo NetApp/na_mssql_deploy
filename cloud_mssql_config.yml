@@ -1,0 +1,32 @@
+- name: Configure CVO storage for mssql database
+  collections:
+    - netapp.ontap
+  hosts: cvo
+  connection: local
+  gather_facts: False
+  vars_files:
+    - roles/cvo/defaults/main.yml
+  vars_prompt:
+    - name: ansible_password
+      prompt: Enter CVO cluster admin password  
+      unsafe: yes
+      private: yes
+  roles:
+    - cvo
+  tags:
+    - cvo_config
+
+- name: Windows host configuration
+  hosts: sql_aws
+  gather_facts: false
+  vars_files:
+    - roles/windows/defaults/main.yml
+  vars_prompt:
+    - name: ansible_host
+      prompt: Enter sql-standby IP address
+      unsafe: yes
+      private: yes
+  roles:
+    - windows
+  tags:
+    - windows_config

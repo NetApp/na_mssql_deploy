@@ -1,0 +1,37 @@
+---
+- block:
+    - name: Create the sql server initiators groups
+      na_ontap_igroup:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ ansible_user }}'
+        password: '{{ ansible_password }}'
+        state: present
+        vserver: '{{ cvo_svm_name }}'
+        initiator: '{{ item.1 }}'
+        ostype: '{{ item.0.os_type }}'
+        initiator_group_type: '{{ item.0.igroup_type }}'
+        name: '{{ item.0.name }}'
+        https: true
+        validate_certs: false
+      with_subelements:
+        - '{{ sql_igroup }}'
+        - iqn
+      tags: create_igroup
+
+    - name: Map lun to Oracle initiators groups for Oracle binary
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ ansible_user }}'
+        password: '{{ ansible_password }}'
+        state: present
+        vserver: '{{ cvo_svm_name }}'
+        initiator_group_name: '{{ item.igroup_name }}'
+        path: "/vol/{{ item.vol_name }}/{{ item.lun_name }}"
+        https: true
+        validate_certs: false
+      with_items:
+        - '{{ snapctr_log_vol }}'
+      tags:
+        - map_igroup
+  tags:
+    - config_igroup

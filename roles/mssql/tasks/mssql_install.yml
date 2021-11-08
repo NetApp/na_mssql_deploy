@@ -1,0 +1,25 @@
+---
+- block:
+    - name: Generate sqlserver install config file to target
+      win_template:
+        src: install_config.2019
+        dest: '{{ temp_dir }}\install_config.ini'
+        remote_src: no
+      tags:
+        - gen_sqlserver_install.ini
+
+    - name: Install SQL Server 2019
+      win_command: C:\Temp\SQLServer2019-x64-ENU\setup.exe \
+                     /ConfigurationFile=C:\Temp\install_config.ini \
+                     /INDICATEPROGRESS=FALSE \
+                     /IAcceptSQLServerLicenseTerms=TRUE
+      ignore_errors: True
+      register: sqlsvr_install
+      tags:
+        - software_install
+
+    - name: Reboot server after SQL Server installation
+      win_reboot:
+      when: sqlsvr_install.rc == 3010
+  - tags:
+      - sqlserver_install

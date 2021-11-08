@@ -1,0 +1,10 @@
+---
+ansible_user: administrator
+ansible_password: NetApp!23
+ansible_connection: winrm
+ansible_winrm_transport: ntlm
+ansible_port: 5985
+ansible_become: true
+ansible_become_method: runas
+ansible_become_user: '{{ ansible_user }}'
+ansible_become_pass: '{{ ansible_password }}'

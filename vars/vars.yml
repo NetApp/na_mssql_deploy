@@ -1,0 +1,105 @@
+#########################################################################
+######     Sql Server deployment user configuration variables     #######
+###### Consolidate all variables from ontap, linux, windows and DB ###### 
+#########################################################################
+
+###########################################
+### ONTAP env specific config variables ###
+###########################################
+
+# CA_signed_certificates (ONLY CHANGE to 'true' IF YOU ARE USING CA SIGNED CERTIFICATES
+ca_signed_certs: false
+
+#AWX/Tower Inventory Group name
+hosts_group: ontap
+
+# Names of the Nodes in the ONTAP Cluster
+nodes:
+ - solutions_automation_02_1
+ - solutions_automation_02_2
+
+
+# Storage VLANs
+# Add additional rows for vlans as necessary
+storage_vlans:
+   - {vlan_id: "3383", name: "iSCSI_A", protocol: "iSCSI"}
+   - {vlan_id: "3384", name: "iSCSI_B", protocol: "iSCSI"}
+
+# Details of the Data Aggregates that need to be created
+# If Aggregate creation takes longer, subsequent tasks of creating volumes may fail.
+# There should be enough disks already zeroed in the cluster, otherwise aggregate create will zero the disks and will take long time
+data_aggregates:
+  - {aggr_name: aggr01_node01}
+  - {aggr_name: aggr01_node02}
+
+svm_name: sql_svm
+
+# SVM Management LIF Details
+svm_mgmt_details:
+  - {address: 172.21.126.102, netmask: 255.255.255.0, home_port: "a0a-3382"}
+
+# iSCSI storage parameters when data protocol set to iSCSI. Volume named after SQL Server hosts name identified by data file type extension as follow for sql host 1.
+# Add addtional volumes for addtional hosts and also add the volumes list to host_vars as host_data_luns_iscsi variable.
+# data - SQL data lun 
+# log - SQL log lun
+# snap - SQL SnapCenter log lun 
+volumes_iscsi:
+  - {aggr_name: "{{data_aggregates[0].aggr_name}}", vol_name: "{{groups.sqlonprem[0]}}_data", vol_size: 100, lun_name: "{{groups.sqlonprem[0]}}_data_01", lun_size: 90, ostype: "{{onprem_igroups[0].os_type}}", host_iqn: "{{onprem_igroups[0].iqn}}"}
+  - {aggr_name: "{{data_aggregates[0].aggr_name}}", vol_name: "{{groups.sqlonprem[0]}}_log", vol_size: 50, lun_name: "{{groups.sqlonprem[0]}}_log_01", lun_size: 45, ostype: "{{onprem_igroups[0].os_type}}", host_iqn: "{{onprem_igroups[0].iqn}}"}
+  - {aggr_name: "{{data_aggregates[0].aggr_name}}", vol_name: "{{groups.sqlonprem[0]}}_snap", vol_size: 50, lun_name: "{{groups.sqlonprem[0]}}_snap_01", lun_size: 45, ostype: "{{onprem_igroups[0].os_type}}", host_iqn: "{{onprem_igroups[0].iqn}}"}
+
+onprem_igroups:
+  - {name: "{{groups.sqlonprem[0]}}.{{db_domain}}", iqn: ["iqn.1991-05.com.microsoft:{{groups.sqlonprem[0]}}.{{db_domain}}"], os_type: windows}
+
+# iSCSI LIFs IP address and netmask
+iscsi_lifs:
+  - {name: "{{svm_name}}_iscsi_lif_01a", address: 172.21.127.200, netmask: 255.255.255.0, home_node: "{{nodes[0]}}", home_port: "a0a-{{storage_vlans[0].vlan_id}}"} 
+  - {name: "{{svm_name}}_iscsi_lif_01b", address: 172.21.128.200, netmask: 255.255.255.0, home_node: "{{nodes[0]}}", home_port: "a0a-{{storage_vlans[0].vlan_id}}"} 
+  - {name: "{{svm_name}}_iscsi_lif_02a", address: 172.21.127.201, netmask: 255.255.255.0, home_node: "{{nodes[1]}}", home_port: "a0a-{{storage_vlans[1].vlan_id}}"}
+  - {name: "{{svm_name}}_iscsi_lif_02b", address: 172.21.128.201, netmask: 255.255.255.0, home_node: "{{nodes[1]}}", home_port: "a0a-{{storage_vlans[1].vlan_id}}"}
+
+###########################################
+#### CVO env specific config variables ####
+###########################################
+snapctr_log_vol:
+  - {cvo_aggr_name: aggr1, vol_name: sql_standby_snapctrlog, lun_name: sql_standby_snapctrlog_01, vol_size: 30, lun_size: 27, os_type: windows_gpt, igroup_name: '{{sql_igroup[0].name}}'}
+sql_igroup:
+  - {name: "{{groups.sqlcloud[0]}}.{{db_domain}}", iqn: ["iqn.1991-05.com.microsoft:{{groups.sqlcloud[0]}}.{{db_domain}}"], os_type: windows, igroup_type: iscsi}
+
+###########################################
+### Linux env specific config variables ###
+###########################################
+
+mount_points:
+  - /u01
+  - /u02
+  - /u03
+
+# Up to 75% of node memory size divided by 2mb. Consider how many databases to be hosted on the node and how much ram to be allocated to each DB. 
+# Leave it black if hugepage is not configured on the host.
+hugepages_nr: 3072
+
+redhat_sub_username:
+redhat_sub_password:
+
+java_version: java-1.8.0-openjdk.x86_64
+
+####################################################
+### DB env specific install and config variables ###
+####################################################
+
+# Database domain name
+db_domain: sddc.netapp.com
+
+# Set initial password for all required Oracle passwords. Change them after installation.
+initial_pwd_all: NetApp!23
+
+#######################################
+### Windows configuration variables ###
+#######################################
+temp_dir: 'C:\Users\Administrator\Downloads'
+drive_label: 'MSSQL'
+domain_name: sddc.netapp.com
+domain_admin: administrator
+domain_admin_pwd: Netapp1!
+domain_join: "true"

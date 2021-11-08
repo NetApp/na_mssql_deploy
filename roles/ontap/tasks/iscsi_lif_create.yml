@@ -1,0 +1,26 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Create LIFs for iSCSI volume client access
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Create SQL SVM iSCSI data LIF(s) on Nodes
+      na_ontap_interface: 
+        hostname: "{{ inventory_hostname }}" 
+        username: "{{ username }}" 
+        password: "{{ password }}" 
+        state: present 
+        vserver: "{{ svm_name }}" 
+        role: data 
+        protocols: iscsi
+        home_node: "{{ item.home_node }}" 
+        home_port: "{{ item.home_port }}"
+        interface_name: "{{ item.name }}" 
+        address: '{{ item.address }}'
+        netmask: '{{ item.netmask }}'
+        admin_status: up 
+        https: true 
+        validate_certs: false
+      with_items:
+        - "{{ iscsi_lifs }}"
+      tags:
+        - ontap_iscsi_lif
