@@ -20,7 +20,7 @@
         https: true
         validate_certs: false
       with_items:
-        - "{{ volumes_iscsi }}"
+        - "{{ ontap_vol_iscsi }}"
       tags:
         - ontap_flexvol_create
 
@@ -42,7 +42,7 @@
         https: true
         validate_certs: false
       with_items:
-        - "{{ volumes_iscsi }}"
+        - "{{ ontap_vol_iscsi }}"
       tags:
         - ontap_lun_create
   tags:

@@ -21,6 +21,6 @@
         https: true 
         validate_certs: false
       with_items:
-        - "{{ iscsi_lifs }}"
+        - "{{ ontap_lif_iscsi }}"
       tags:
         - ontap_iscsi_lif

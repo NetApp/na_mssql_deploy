@@ -218,4 +218,4 @@ SQLMAXMEMORY="2147483647"
 SQLMINMEMORY="0"
 
 ; sa password
-SAPWD="NetApp!23"
+SAPWD="{{ sa_pwd }}"

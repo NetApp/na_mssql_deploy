@@ -1,20 +1,9 @@
 ---
-# Common aggregate variables
-data_aggregates:
-  - {aggr_name: aggr01_node01, diskcount: 12}
-  - {aggr_name: aggr01_node02, diskcount: 12}
+#Credentials
+username: admin
+password: "{{ admin_pwd }}"
 
-# Infrstructure SVM
-infrastructure_svm: infra_svm
+#Data Protocol to be enabled for storage svm
+data_protocol: iscsi
 
-# Create root mirror volumes for SVM
-mirror_volumes:
-  - {mirror_volume: rootvol_m01}
-  - {mirror_volume: rootvol_m02}
-
-# Job Schedule
-job_schedule:
-  - {job_name: 15min, job_minutes: 15}
-
-# List of aggregates for infra SVM
-aggr_list: []
+storage_platform: cvo 

@@ -1,6 +1,6 @@
 ---
 #Credentials
-username: "{{ ansible_user }}"
+username: admin
 password: "{{ admin_pwd }}"
 
 # Root volume for infrastructure svm
@@ -21,3 +21,5 @@ data_protocol: iscsi
 #Job Schedule
 job_schedule:
   - {job_name: 15min,job_minutes: 15}
+
+storage_platform: ontap

@@ -17,7 +17,7 @@
         https: true
         validate_certs: false
       with_items:
-        - "{{ onprem_igroups }}"
+        - "{{ ontap_igroup }}"
       tags:
         - ontap_igroup_create
 
@@ -30,11 +30,10 @@
         vserver: "{{ svm_name }}"
         initiator_group_name: "{{item.host_iqn}}"
         path: "/vol/{{item.vol_name}}/{{item.lun_name}}"
-        lun_id: 0
         https: true
         validate_certs: false
       with_items:
-        - "{{ volumes_iscsi }}"
+        - "{{ ontap_vol_iscsi }}"
       tags:
         - ontap_lun_map_to_igroups
   tags:

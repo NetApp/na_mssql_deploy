@@ -2,18 +2,11 @@
 - block:
     - name: Generate db creation scrtip to target 
       win_template:
-        src: cre_db.cmd.lg
+        src: cre_db.cmd
         dest: '{{ temp_dir }}\cre_db.cmd'
         remote_src: no
       tags:
-        - gen_cre_db.cmd.lg
-
-    - name: Create second userdb dir - large
-      win_file:
-        path: F:\MSSQL15.MSSQLSERVER\Data
-        state: directory
-      tags:
-        - cre_userdb_dir
+        - gen_cre_db.cmd
 
     - name: Create user database
       win_command: powershell.exe
@@ -21,5 +14,5 @@
         -command sqlcmd -i "{{ temp_dir }}\cre_db.cmd"
       tags:
       - cre_user_db
-  - tags:
-      - cre_database
+  tags:
+    - cre_database

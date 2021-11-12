@@ -3,26 +3,26 @@
     - name: Create the sql server initiators groups
       na_ontap_igroup:
         hostname: '{{ inventory_hostname }}'
-        username: '{{ ansible_user }}'
-        password: '{{ ansible_password }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
         state: present
         vserver: '{{ cvo_svm_name }}'
         initiator: '{{ item.1 }}'
         ostype: '{{ item.0.os_type }}'
-        initiator_group_type: '{{ item.0.igroup_type }}'
+        initiator_group_type: '{{ data_protocol }}'
         name: '{{ item.0.name }}'
         https: true
         validate_certs: false
       with_subelements:
-        - '{{ sql_igroup }}'
+        - '{{ cvo_igroup }}'
         - iqn
       tags: create_igroup
 
-    - name: Map lun to Oracle initiators groups for Oracle binary
+    - name: Map lun to sql server initiators groups for lun access
       na_ontap_lun_map:
         hostname: '{{ inventory_hostname }}'
-        username: '{{ ansible_user }}'
-        password: '{{ ansible_password }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
         state: present
         vserver: '{{ cvo_svm_name }}'
         initiator_group_name: '{{ item.igroup_name }}'
@@ -30,7 +30,7 @@
         https: true
         validate_certs: false
       with_items:
-        - '{{ snapctr_log_vol }}'
+        - '{{ cvo_vol_iscsi }}'
       tags:
         - map_igroup
   tags:

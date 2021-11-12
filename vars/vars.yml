@@ -1,6 +1,6 @@
 #########################################################################
 ######     Sql Server deployment user configuration variables     #######
-###### Consolidate all variables from ontap, linux, windows and DB ###### 
+###### Consolidate all variables from ontap, cvo, windows, and DB ####### 
 #########################################################################
 
 ###########################################
@@ -43,16 +43,16 @@ svm_mgmt_details:
 # data - SQL data lun 
 # log - SQL log lun
 # snap - SQL SnapCenter log lun 
-volumes_iscsi:
-  - {aggr_name: "{{data_aggregates[0].aggr_name}}", vol_name: "{{groups.sqlonprem[0]}}_data", vol_size: 100, lun_name: "{{groups.sqlonprem[0]}}_data_01", lun_size: 90, ostype: "{{onprem_igroups[0].os_type}}", host_iqn: "{{onprem_igroups[0].iqn}}"}
-  - {aggr_name: "{{data_aggregates[0].aggr_name}}", vol_name: "{{groups.sqlonprem[0]}}_log", vol_size: 50, lun_name: "{{groups.sqlonprem[0]}}_log_01", lun_size: 45, ostype: "{{onprem_igroups[0].os_type}}", host_iqn: "{{onprem_igroups[0].iqn}}"}
-  - {aggr_name: "{{data_aggregates[0].aggr_name}}", vol_name: "{{groups.sqlonprem[0]}}_snap", vol_size: 50, lun_name: "{{groups.sqlonprem[0]}}_snap_01", lun_size: 45, ostype: "{{onprem_igroups[0].os_type}}", host_iqn: "{{onprem_igroups[0].iqn}}"}
+ontap_vol_iscsi:
+  - {aggr_name: "{{data_aggregates[0].aggr_name}}", vol_name: "{{groups.sqlonprem[0]}}_data", vol_size: 100, lun_name: "{{groups.sqlonprem[0]}}_data_01", lun_size: 90, ostype: windows, host_iqn: "{{ontap_igroup[0].name}}"}
+  - {aggr_name: "{{data_aggregates[0].aggr_name}}", vol_name: "{{groups.sqlonprem[0]}}_log", vol_size: 50, lun_name: "{{groups.sqlonprem[0]}}_log_01", lun_size: 45, ostype: windows, host_iqn: "{{ontap_igroup[0].name}}"}
+  - {aggr_name: "{{data_aggregates[0].aggr_name}}", vol_name: "{{groups.sqlonprem[0]}}_snap", vol_size: 50, lun_name: "{{groups.sqlonprem[0]}}_snap_01", lun_size: 45, ostype: windows, host_iqn: "{{ontap_igroup[0].name}}"}
 
-onprem_igroups:
+ontap_igroup:
   - {name: "{{groups.sqlonprem[0]}}.{{db_domain}}", iqn: ["iqn.1991-05.com.microsoft:{{groups.sqlonprem[0]}}.{{db_domain}}"], os_type: windows}
 
 # iSCSI LIFs IP address and netmask
-iscsi_lifs:
+ontap_lif_iscsi:
   - {name: "{{svm_name}}_iscsi_lif_01a", address: 172.21.127.200, netmask: 255.255.255.0, home_node: "{{nodes[0]}}", home_port: "a0a-{{storage_vlans[0].vlan_id}}"} 
   - {name: "{{svm_name}}_iscsi_lif_01b", address: 172.21.128.200, netmask: 255.255.255.0, home_node: "{{nodes[0]}}", home_port: "a0a-{{storage_vlans[0].vlan_id}}"} 
   - {name: "{{svm_name}}_iscsi_lif_02a", address: 172.21.127.201, netmask: 255.255.255.0, home_node: "{{nodes[1]}}", home_port: "a0a-{{storage_vlans[1].vlan_id}}"}
@@ -61,38 +61,12 @@ iscsi_lifs:
 ###########################################
 #### CVO env specific config variables ####
 ###########################################
-snapctr_log_vol:
-  - {cvo_aggr_name: aggr1, vol_name: sql_standby_snapctrlog, lun_name: sql_standby_snapctrlog_01, vol_size: 30, lun_size: 27, os_type: windows_gpt, igroup_name: '{{sql_igroup[0].name}}'}
-sql_igroup:
-  - {name: "{{groups.sqlcloud[0]}}.{{db_domain}}", iqn: ["iqn.1991-05.com.microsoft:{{groups.sqlcloud[0]}}.{{db_domain}}"], os_type: windows, igroup_type: iscsi}
-
-###########################################
-### Linux env specific config variables ###
-###########################################
-
-mount_points:
-  - /u01
-  - /u02
-  - /u03
-
-# Up to 75% of node memory size divided by 2mb. Consider how many databases to be hosted on the node and how much ram to be allocated to each DB. 
-# Leave it black if hugepage is not configured on the host.
-hugepages_nr: 3072
-
-redhat_sub_username:
-redhat_sub_password:
-
-java_version: java-1.8.0-openjdk.x86_64
-
-####################################################
-### DB env specific install and config variables ###
-####################################################
-
-# Database domain name
-db_domain: sddc.netapp.com
-
-# Set initial password for all required Oracle passwords. Change them after installation.
-initial_pwd_all: NetApp!23
+cvo_vol_iscsi:
+  - {aggr_name: aggr1, vol_name: "{{groups.sqlcloud[0]}}_data", lun_name: "{{groups.sqlcloud[0]}}_data_01", vol_size: 100, lun_size: 90, os_type: windows, igroup_name: '{{cvo_igroup[0].name}}'}
+  - {aggr_name: aggr1, vol_name: "{{groups.sqlcloud[0]}}_log", lun_name: "{{groups.sqlcloud[0]}}_log_01", vol_size: 50, lun_size: 45, os_type: windows, igroup_name: '{{cvo_igroup[0].name}}'}
+  - {aggr_name: aggr1, vol_name: "{{groups.sqlcloud[0]}}_snap", lun_name: "{{groups.sqlcloud[0]}}_snap_01", vol_size: 50, lun_size: 45, os_type: windows, igroup_name: '{{cvo_igroup[0].name}}'}
+cvo_igroup:
+  - {name: "{{groups.sqlcloud[0]}}.{{db_domain}}", iqn: ["iqn.1991-05.com.microsoft:{{groups.sqlcloud[0]}}.{{db_domain}}"], os_type: windows}
 
 #######################################
 ### Windows configuration variables ###
@@ -100,6 +74,13 @@ initial_pwd_all: NetApp!23
 temp_dir: 'C:\Users\Administrator\Downloads'
 drive_label: 'MSSQL'
 domain_name: sddc.netapp.com
-domain_admin: administrator
-domain_admin_pwd: Netapp1!
+domain_admin: acao
+domain_admin_pwd: "{{ win_admin_pwd }}"
 domain_join: "true"
+
+####################################################
+### DB env specific install and config variables ###
+####################################################
+
+# Database domain name
+db_domain: "{{ domain_name }}"

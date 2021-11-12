@@ -1,0 +1,4 @@
+---
+# Default SQL Server configuration parameters
+user_db_data_dir: 'E:\MSSQL15.MSSQLSERVER\DATA'
+user_db_log_dir: 'F:\MSSQL15.MSSQLSERVER\LOG'

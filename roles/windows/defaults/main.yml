@@ -1,6 +1,6 @@
 ---
 ansible_user: administrator
-ansible_password: NetApp!23
+ansible_password: "{{ win_admin_pwd }}"
 ansible_connection: winrm
 ansible_winrm_transport: ntlm
 ansible_port: 5985

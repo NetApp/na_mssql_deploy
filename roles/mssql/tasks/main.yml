@@ -7,16 +7,16 @@
     - name: SQL server installation
       include_tasks: mssql_install.yml
       tags:
-        - disable_firewall
-        - set_hostname
-        - join_domain
-        - add_dns_record
-        - add_dns_ptr
-        - start_iscsi
-        - os_config
+        - cp_sqlsvr_iso
+        - mount_iso
+        - gen_sqlsvr_inst.ini
+        - software_install
+        - sqlsvr_install
 
     - name: Create SQL server user database
       include_tasks: mssql_db_create.yml
       tags:
-        - disable_firewall
+        - gen_cre_db.cmd
+        - cre_user_db
+        - cre_database
 

@@ -3,11 +3,11 @@
     - name: Create FlexVols for sql server with iscsi
       na_ontap_volume:
         hostname: '{{ inventory_hostname }}'
-        username: '{{ ansible_user }}'
-        password: '{{ ansible_password }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
         state: present
         vserver: '{{ cvo_svm_name }}'
-        aggregate_name: '{{ item.cvo_aggr_name }}'
+        aggregate_name: '{{ item.aggr_name }}'
         name: '{{ item.vol_name }}'
         size: '{{ item.vol_size }}'
         is_online: True
@@ -16,15 +16,15 @@
         https: true
         validate_certs: false
       with_items:
-        - '{{ snapctr_log_vol }}'
+        - '{{ cvo_vol_iscsi }}'
       tags:
         - create_vol
 
     - name: Create the luns for sql server with iscsi
       na_ontap_lun:
         hostname: '{{ inventory_hostname }}'
-        username: '{{ ansible_user }}'
-        password: '{{ ansible_password }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
         state: present
         vserver: '{{ cvo_svm_name }}'
         name: '{{ item.lun_name }}'
@@ -35,7 +35,7 @@
         https: true
         validate_certs: false
       with_items:
-        - '{{ snapctr_log_vol }}'
+        - '{{ cvo_vol_iscsi }}'
       tags:
         - create_lun
   tags:

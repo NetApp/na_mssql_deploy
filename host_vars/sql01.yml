@@ -1,0 +1,6 @@
+# Host networking configuration
+ansible_host: 10.61.186.17
+iscsi_ip_a: 172.21.127.57
+iscsi_ip_b: 172.21.128.58
+
+db_name: db1

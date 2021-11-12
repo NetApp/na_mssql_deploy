@@ -1,9 +1,7 @@
 ---
 # ----------------------------------------------------------------------------------------------------------------------
-# ----------------------------------------------------------------------------------------------------------------------
 # Storage import and configuration on Windows host
 # Set the iscsi initiator
-# ----------------------------------------------------------------------------------------------------------------------
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
     - name: Set the iscsi initiator
@@ -15,12 +13,25 @@
         - set_iqn
 
 # ----------------------------------------------------------------------------------------------------------------------
+# Storage import and configuration on Windows host
+# Create iSCSI target
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Create new iscsi targets to ONTAP storage cluster
+      when: storage_platform == "ontap"
+      win_shell: |
+        New-IscsiTargetPortal -InitiatorPortalAddress {{ iscsi_ip_a }} -TargetPortalAddress {{ ontap_lif_iscsi[0].address }}
+        New-IscsiTargetPortal -InitiatorPortalAddress {{ iscsi_ip_b }} -TargetPortalAddress {{ ontap_lif_iscsi[1].address }}
+        New-IscsiTargetPortal -InitiatorPortalAddress {{ iscsi_ip_a }} -TargetPortalAddress {{ ontap_lif_iscsi[2].address }}
+        New-IscsiTargetPortal -InitiatorPortalAddress {{ iscsi_ip_b }} -TargetPortalAddress {{ ontap_lif_iscsi[3].address }}
+      tags:
+        - cre_iscsi_target
+
 # ----------------------------------------------------------------------------------------------------------------------
 # Storage import and configuration on Windows host
 # Create iSCSI target
 # ----------------------------------------------------------------------------------------------------------------------
-# ----------------------------------------------------------------------------------------------------------------------
-    - name: Create new iscsi targets to ONTAP/CVO storage cluster
+    - name: Create new iscsi targets to CVO storage cluster
+      when: storage_platform == "cvo"
       win_shell: |
         New-IscsiTargetPortal -InitiatorPortalAddress {{ ansible_host }} -TargetPortalAddress {{ cvo_iscsi_1 }}
         New-IscsiTargetPortal -InitiatorPortalAddress {{ ansible_host }} -TargetPortalAddress {{ cvo_iscsi_2 }}
@@ -28,10 +39,8 @@
         - cre_iscsi_target
 
 # ----------------------------------------------------------------------------------------------------------------------
-# ----------------------------------------------------------------------------------------------------------------------
 # Storage import and configuration on Windows host
 # Connect iSCSI target
-# ----------------------------------------------------------------------------------------------------------------------
 # ----------------------------------------------------------------------------------------------------------------------
     - name: Connect to new iscsi targets on ONTAP/CVO cluster
       win_shell: |
@@ -42,10 +51,8 @@
         - conn_iscsi_target
 
 # ----------------------------------------------------------------------------------------------------------------------
-# ----------------------------------------------------------------------------------------------------------------------
 # Storage import and configuration on Windows host
 # Copy data drive creation script to host
-# ----------------------------------------------------------------------------------------------------------------------
 # ----------------------------------------------------------------------------------------------------------------------
     - name: Copy cre_data_drive script to target
       win_copy:
@@ -56,10 +63,8 @@
         - copy_cre_data_drive
 
 # ----------------------------------------------------------------------------------------------------------------------
-# ----------------------------------------------------------------------------------------------------------------------
 # Storage import and configuration on Windows host
 # Partition and format data drive
-# ----------------------------------------------------------------------------------------------------------------------
 # ----------------------------------------------------------------------------------------------------------------------
     - name: Execute cre_data_drive.ps1
       win_command: powershell.exe

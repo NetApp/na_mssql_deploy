@@ -21,16 +21,13 @@
     - ontap_config
 
 - name: On-prem Windows host configuration
-  hosts: sqlonprem_
+  hosts: sqlonprem
   gather_facts: false
   vars_files:
     - roles/windows/defaults/main.yml
+    - roles/ontap/defaults/main.yml
   vars_prompt:
-    - name: onprem_host
-      prompt: Enter on-prem Windows host IP address
-      unsafe: yes
-      private: yes
-    - name: onprem_admin
+    - name: win_admin_pwd
       prompt: Enter on-prem Windows host administrator password 
       unsafe: yes
       private: yes
@@ -40,11 +37,16 @@
     - windows_config
 
 - name: On-prem SQL Server installation and configuration
-  hosts: sqlonprem_
+  hosts: sqlonprem
   gather_facts: false
   vars_files:
     - roles/windows/defaults/main.yml
+    - roles/mssql/defaults/main.yml
   vars_prompt:
+    - name: win_admin_pwd
+      prompt: Enter on-prem Windows host administrator password
+      unsafe: yes
+      private: yes
     - name: sa_pwd
       prompt: Enter on-prem SQL Server sa password
       unsafe: yes

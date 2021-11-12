@@ -3,8 +3,8 @@
     - name: Limit info gathering to net int and svm Information as Cluster Admin
       na_ontap_info:
         hostname: '{{ inventory_hostname }}'
-        username: '{{ ansible_user }}'
-        password: '{{ ansible_password }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
         validate_certs: false
         https: true
         gather_subset:
@@ -24,7 +24,7 @@
       when:
         - ontap.ontap_info.net_interface_info[item].interface_name == "iscsi_1"
       delegate_facts: true
-      delegate_to: '{{ groups.sql_aws[0] }}'
+      delegate_to: '{{ groups.sqlcloud[0] }}'
 
     - set_fact:
         cvo_iscsi_2: "{{ ontap.ontap_info.net_interface_info[item].address }}"
@@ -32,7 +32,7 @@
       when:
         - ontap.ontap_info.net_interface_info[item].interface_name == "iscsi_2"
       delegate_facts: true
-      delegate_to: '{{ groups.sql_aws[0] }}'
+      delegate_to: '{{ groups.sqlcloud[0] }}'
 
     - debug:
         msg: 
@@ -44,6 +44,4 @@
     - config_igroup
     - cre_iscsi_target
     - conn_iscsi_target
-
-
 

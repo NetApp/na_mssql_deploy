@@ -1,0 +1,2 @@
+# Host networking configuration
+ansible_host: xx.xx.xx.xx

@@ -7,7 +7,7 @@
   vars_files:
     - roles/cvo/defaults/main.yml
   vars_prompt:
-    - name: ansible_password
+    - name: admin_pwd
       prompt: Enter CVO cluster admin password  
       unsafe: yes
       private: yes
@@ -17,16 +17,28 @@
     - cvo_config
 
 - name: Windows host configuration
-  hosts: sql_aws
+  hosts: sqlcloud
   gather_facts: false
   vars_files:
     - roles/windows/defaults/main.yml
   vars_prompt:
-    - name: ansible_host
-      prompt: Enter sql-standby IP address
+    - name: win_admin_pwd
+      prompt: Enter Windows host administrator password
       unsafe: yes
       private: yes
   roles:
     - windows
   tags:
     - windows_config
+
+- name: Cloud SQL Server configuration
+  hosts: sqlcloud
+  gather_facts: false
+  vars_files:
+    - roles/windows/defaults/main.yml
+    - roles/mssql/defaults/main.yml
+  roles:
+    - mssql
+  tags:
+    - cre_database
+
