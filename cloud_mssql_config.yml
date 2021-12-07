@@ -21,6 +21,7 @@
   gather_facts: false
   vars_files:
     - roles/windows/defaults/main.yml
+    - roles/cvo/defaults/main.yml
   vars_prompt:
     - name: win_admin_pwd
       prompt: Enter Windows host administrator password
