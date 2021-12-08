@@ -1,5 +1,21 @@
 ---
 - block:
+    - name: Create sqlserver data directory structure
+      ansible.windows.win_file:
+        path: '{{ user_db_data_dir }}'
+        state: directory
+      when: inventory_hostname in groups['sqlcloud']
+      tags:
+        - cre_data_dir
+
+    - name: Create sqlserver log directory structure
+      ansible.windows.win_file:
+        path: '{{ user_db_data_dir }}'
+        state: directory
+      when: inventory_hostname in groups['sqlcloud']
+      tags:
+        - cre_log_dir
+
     - name: Generate db creation scrtip to target 
       win_template:
         src: cre_db.cmd
