@@ -2,3 +2,4 @@
 collections:
   - netapp.ontap
   - community.general
+  - ansible.windows
