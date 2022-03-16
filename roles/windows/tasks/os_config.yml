@@ -40,7 +40,7 @@
 # Join Windows domain
 # ----------------------------------------------------------------------------------------------------------------------
     - name: Join Windows domain if domain join flag is set
-      when: domain_join == "true"
+      when: domain_join|bool
       win_domain_membership:
         dns_domain_name: '{{ domain_name }}'
         hostname: '{{ inventory_hostname }}'
